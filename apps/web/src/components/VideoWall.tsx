@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { FaPlay, FaVideo } from 'react-icons/fa';
-import CategoryFooterLink from './CategoryFooterLink';
 import Link from 'next/link';
 import { MdKeyboardDoubleArrowRight } from 'react-icons/md';
 

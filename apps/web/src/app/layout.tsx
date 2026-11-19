@@ -4,6 +4,7 @@ import "./globals.css";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import PostThumbScroller from "@/components/PostThumbScroller";
+import { VideoModalProvider } from "@/context/VideoModalContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         
         <Header /> 
         <PostThumbScroller />
-        {children}
+        <VideoModalProvider>
+          {children}
+        </VideoModalProvider>
         <Footer />
       </body>
       

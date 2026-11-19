@@ -13,7 +13,8 @@ export const MOCK_POSTS : NewsArticle[] = [
         altText: "Cultural Festival Event"
       }
     },
-    category: "latestnews"
+    category: "latestnews",
+    videourl: "3JZ_D3ELwOQ"
   },
   {
     id: "2",
@@ -97,7 +98,7 @@ export const MOCK_POSTS : NewsArticle[] = [
         altText: "Business Leaders Gathering"
       }
     },
-    videourl: "",
+    videourl: "3JZ_D3ELwOQ",
     category: "breakingnews-large"
   },
   {
