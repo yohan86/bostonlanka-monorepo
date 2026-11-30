@@ -6,7 +6,37 @@ import Politics from "@/components/Politics";
 import VideoWall, { VideoItem } from "@/components/VideoWall";
 import Weather from "@/components/Weather";
 import { MOCK_POSTS } from "@/lib/mock-data";
+import { fetchGraphQL } from "@/lib/wp-graphql";
 
+interface NewsPost {
+  id: string;
+  title: string;
+  slug: string;
+  newsVideoDetails: {
+    youtubeVideoUrl : string | null;
+  } | null;
+}
+
+interface NewsPostsResponse {
+  posts: {
+    nodes: NewsPost[];
+  }
+}
+
+const GET_LATEST_NEWS =`
+  query GetLatestNews {
+    posts(first: 10){
+      nodes{
+        id
+        title
+        slug
+        newsVideoDetails{
+          youtubeVideoUrl
+        }
+      }
+    }
+  }
+`;
 
 const MOCK_VIDEOS: VideoItem[] = [
   {
@@ -29,7 +59,9 @@ const MOCK_VIDEOS: VideoItem[] = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const data = await fetchGraphQL<NewsPostsResponse>(GET_LATEST_NEWS);
+  const newsposts = data.posts.nodes;
 
   const posts = MOCK_POSTS.reduce((acc, post) => {
     if (!acc[post.category]) {
@@ -44,6 +76,7 @@ export default function Home() {
     <>
     <div className="flex w-full max-w-[94%] lg:max-w-[980px] xl:max-w-[1200px] mx-auto justify-between">
       <div className="flex flex-col w-full md:w-3/4">
+
       
       <div><BreakingNews /></div>
       {posts['politics'].length > 0 && <div><AdBannerLandscape /><Politics articles={posts['politics']} /> </div>}
