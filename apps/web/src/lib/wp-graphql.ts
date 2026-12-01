@@ -8,15 +8,25 @@ interface GraphQLResponse<T> {
     data?: T;
     errors?: Array<{message: string}>; 
 }
+interface GraphQLOptions {
+    variables?: Record<string, unknown>;
+    tags?: string[];
+    revalidate?: number | false;
+}
 
-export async function fetchGraphQL<T>(query: string, variables?: Record<string, unknown>): Promise<T>{
+export async function fetchGraphQL<T>(query: string, options: GraphQLOptions={}): Promise<T>{
+    const {variables={}, tags, revalidate=60} = options;
     const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({query, variables}),
-        cache: 'no-store',
+        next: {
+            tags, // Tags for caching
+            revalidate // Revalidate every 60 seconds
+
+        }
     });
 
     if(!response.ok){

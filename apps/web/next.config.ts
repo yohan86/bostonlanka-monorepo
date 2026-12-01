@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "img.youtube.com",
       },
+      {
+        protocol: "https",
+        hostname: "cms.bostonlanka.com",
+        pathname: "/wp-content/uploads/**",
+      }
     ],
   },
 };
