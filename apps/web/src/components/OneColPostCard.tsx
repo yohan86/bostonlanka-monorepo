@@ -8,14 +8,16 @@ import { MdKeyboardDoubleArrowRight } from 'react-icons/md'
 const OneColPostCard = ({post}: {post:NewsArticle}) => {
   return (
     <div key={post.slug} className="flex flex-col gap-2">
+      {post.featuredImage?.node.sourceUrl && ( 
         <div className="relative w-full h-18 md:h-26 shrink-0">
             <Image 
-            src={getImageUrl(post.featuredImage.node.sourceUrl)} 
+            src={getImageUrl(post.featuredImage?.node.sourceUrl)} 
             alt={post.slug} 
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover" />
         </div>
+      )}
         <div className="p-2">
             <h2 className="text-[12px] md:text-[14px] font-bold pb-3">{post.title}</h2>
             <div className="flex  gap-2 md:gap-3">

@@ -6,50 +6,19 @@ import Politics from "@/components/Politics";
 import VideoWall, { VideoItem } from "@/components/VideoWall";
 import Weather from "@/components/Weather";
 import { MOCK_POSTS } from "@/lib/mock-data";
+import { getPostsByCategory } from "@/lib/posts";
 import { fetchGraphQL } from "@/lib/wp-graphql";
 import Image from "next/image";
-
-interface NewsPost {
-  id: string;
-  title: string;
-  slug: string;
-  featuredImage: {
-    node: {
-      sourceUrl: string;
-      altText: string | null;
-    } | null;
-  } | null;
-  newsVideoDetails: {
-    youtubeVideoUrl : string | null;
-  } | null;
-}
+import { NewsArticle } from "@/types/types";
+import { GET_HOME_NEWS_QUERY } from "@/lib/queries";
 
 interface NewsPostsResponse {
-  posts: {
-    nodes: NewsPost[];
+  breakingNews: {
+    nodes: NewsArticle[];
   }
 }
 
-const GET_LATEST_NEWS =`
-  query GetLatestNews {
-    posts(first: 10){
-      nodes{
-        id
-        title
-        slug
-        featuredImage{
-          node{
-            sourceUrl
-            altText
-          }
-        }
-        newsVideoDetails{
-          youtubeVideoUrl
-        }
-      }
-    }
-  }
-`;
+
 
 const MOCK_VIDEOS: VideoItem[] = [
   {
@@ -73,56 +42,28 @@ const MOCK_VIDEOS: VideoItem[] = [
 ];
 
 export default async function Home() {
-  const data = await fetchGraphQL<NewsPostsResponse>(GET_LATEST_NEWS, {
-    tags: ["posts", "home-news"],
-    revalidate: 60, // Revalidate every 60 seconds
-  });
-  const newsposts = data.posts.nodes;
-
-  const posts = MOCK_POSTS.reduce((acc, post) => {
-    if (!acc[post.category]) {
-      acc[post.category] = [];
+  const data = await fetchGraphQL<NewsPostsResponse>(
+    GET_HOME_NEWS_QUERY,
+    {
+      tags: ["posts", "home-news"],
+      revalidate: 60, // Revalidate every 60 seconds
     }
-    acc[post.category].push(post);
-    return acc;
-  }, {} as Record<string, typeof MOCK_POSTS>);
+  );
+  const breakingNewsPosts = data.breakingNews?.nodes ?? [];
 
-
+console.log("HOME DATA:", JSON.stringify(data, null, 2));
   return (
     <>
+
     <div className="flex w-full max-w-[94%] lg:max-w-[980px] xl:max-w-[1200px] mx-auto justify-between">
       <div className="flex flex-col w-full md:w-3/4">
 
-      {newsposts.length > 0 && (
-        <div>
-          {newsposts.map((post)=> (
-            <div key={post.id} className="mb-5">
-              <h2 className="text-[18px] md:text-xl font-bold pb-3">{post.title}</h2>
-              {"dsd"+post.featuredImage?.node?.sourceUrl}
-              {post.featuredImage?.node?.sourceUrl && (
-                <div className="mb-3 relative w-[600px] h-[200px] md:h-[400px]">
-                <Image 
-                src={post.featuredImage.node.sourceUrl}
-                alt={post.featuredImage.node.altText || ""}
-                width={600}
-                height={400}
-                style={{
-                      width: '100%',
-                      maxWidth: '480px',
-                      height: 'auto',
-                      display: 'block',
-                      marginBottom: '0.75rem',
-                    }}
-                />
-                </div>
-              ) }
-            </div>
-          ))}
-        </div>
-      )}
       
-      <div><BreakingNews /></div>
-      {posts['politics'].length > 0 && <div><AdBannerLandscape /><Politics articles={posts['politics']} /> </div>}
+      
+      <div>
+        <BreakingNews posts={breakingNewsPosts} />
+      </div>
+      {/* {posts['politics'].length > 0 && <div><AdBannerLandscape /><Politics articles={posts['politics']} /> </div>} */}
       <VideoWall videos={MOCK_VIDEOS} /> 
     </div>
     

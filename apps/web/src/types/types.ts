@@ -1,3 +1,7 @@
+export interface Category{
+    name: string;
+    slug: string;
+}
 export interface NewsArticle {
   id: string;
   slug: string;
@@ -5,7 +9,9 @@ export interface NewsArticle {
   date: string;
   excerpt: string;
   content?: string;
-  category: string;
+  categories?: {
+    nodes: Category[];
+  };
   categorytwo?: string;
   publishedAt?: string;
   featuredImage: {
@@ -14,7 +20,10 @@ export interface NewsArticle {
        altText: string;
     }
   },
-  videourl?: string;
+  videourl?: string;  //temporary field to hold the video URL
+  newsVideoDetails: {
+    youtubeVideoUrl : string | null;
+  } | null;
 }
 
 export interface VideoItem {

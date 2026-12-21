@@ -8,7 +8,8 @@ import { FaLongArrowAltRight, FaPlayCircle } from 'react-icons/fa'
 
 const TwoColsPostCard = ({post}: {post:NewsArticle}) => {
     const {openVideo} = useVideoModal();
-    const videoUrl = post.videourl || "";
+    const postintro = (post.excerpt).replace(/<[^>]*>/g, "").trim();
+    const videoUrl = post.newsVideoDetails?.youtubeVideoUrl || "";
   return (
      <div key={post.slug} className="flex flex-col md:flex-row gap-4 items-center">
         <div className="relative w-full h-40 md:w-[55%] md:h-68 shrink-0">
@@ -20,9 +21,9 @@ const TwoColsPostCard = ({post}: {post:NewsArticle}) => {
         </div>
         <div>
             <h2 className="text-[18px] md:text-xl font-bold pb-3">{post.title}</h2>
-            <p className="text-[12px] md:text-sm">{post.excerpt}</p>
+            <p className="text-[12px] md:text-sm">{postintro}</p>
             <div className="flex gap-3 items-center mt-3">
-                {post.videourl && (
+                {videoUrl && (
                     <button 
                     className="red-btn"
                     onClick={()=> openVideo(videoUrl, post.title)}>Watch Now <FaPlayCircle size={18} color="#000" /></button>

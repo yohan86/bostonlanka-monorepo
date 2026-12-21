@@ -14,7 +14,9 @@ interface GraphQLOptions {
     revalidate?: number | false;
 }
 
-export async function fetchGraphQL<T>(query: string, options: GraphQLOptions={}): Promise<T>{
+export async function fetchGraphQL<T>(query: 
+    string, 
+    options: GraphQLOptions={}): Promise<T>{
     const {variables={}, tags, revalidate=60} = options;
     const response = await fetch(endpoint, {
         method: 'POST',
