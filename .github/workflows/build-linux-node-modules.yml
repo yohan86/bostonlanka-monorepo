@@ -1,5 +1,8 @@
 name: Build Linux x64 node_modules (pnpm monorepo)
 
+env:
+  WP_GRAPHQL_ENDPOINT: ${{ secrets.WP_GRAPHQL_ENDPOINT }}
+  run: pnpm --filter web build
 on:
   workflow_dispatch:
 
