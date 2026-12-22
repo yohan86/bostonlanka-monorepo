@@ -1,39 +1,46 @@
-name: Build Linux x64 node_modules (pnpm monorepo)
+name: Build cPanel Standalone Bundle
 
-env:
-  WP_GRAPHQL_ENDPOINT: ${{ secrets.WP_GRAPHQL_ENDPOINT }}
-  run: pnpm --filter web build
 on:
   workflow_dispatch:
 
 jobs:
-  pack-node-modules:
+  build-standalone:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22.24.0"
-
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Install Linux x64 workspace dependencies
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Pack root and web node_modules archives
-        run: |
-          tar -czhf node_modules-root-linux-x64.tar.gz node_modules
-          tar -czhf apps-web-node_modules-linux-x64.tar.gz -C apps/web node_modules
+      - name: Build Next.js web app
+        env:
+          WP_GRAPHQL_ENDPOINT: ${{ secrets.WP_GRAPHQL_ENDPOINT }}
+          NEXT_PUBLIC_IS_STAGING: "true"
+        run: pnpm --filter web build
 
-      - name: Upload archive artifacts
+      - name: Assemble standalone package
+        run: |
+          rm -rf release bostonlanka-standalone.tar.gz
+          mkdir -p release
+          cp -r apps/web/.next/standalone/. release/
+          mkdir -p release/apps/web/.next
+          cp -r apps/web/.next/static release/apps/web/.next/static
+          cp -r apps/web/public release/apps/web/public
+          tar -czf bostonlanka-standalone.tar.gz -C release .
+
+      - name: Upload standalone artifact
         uses: actions/upload-artifact@v4
         with:
-          name: node-modules-linux-x64
-          path: |
-            node_modules-root-linux-x64.tar.gz
-            apps-web-node_modules-linux-x64.tar.gz
+          name: bostonlanka-standalone
+          path: bostonlanka-standalone.tar.gz
           retention-days: 7

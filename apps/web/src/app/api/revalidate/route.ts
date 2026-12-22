@@ -1,39 +1,58 @@
-import { timeStamp } from "console";
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
-const ALLOWED_TAGS = ["posts", "home-news"];
+const ALLOWED_TAGS = new Set(["posts", "home-news"]);
 
 export async function POST(request: NextRequest) {
-    // 1. Read the secret from either the query string (?secret=...) or a custom header
-    const secret = request.nextUrl.searchParams.get("secret") || request.headers.get("x-revalidate-secret");
+  const secret =
+    request.nextUrl.searchParams.get("secret") ||
+    request.headers.get("x-revalidate-secret");
 
-    // 2. Reject immediately if missing or mismatched
-    if (!process.env.REVALIDATE_SECRET || secret !== process.env.REVALIDATE_SECRET) {
-        return NextResponse.json({ message: 'Invalid secret' }, { status: 401 });
+  if (!process.env.REVALIDATE_SECRET || secret !== process.env.REVALIDATE_SECRET) {
+    return NextResponse.json({ message: "Invalid secret" }, { status: 401 });
+  }
+
+  const requestedTags = new Set<string>();
+
+  try {
+    const body = await request.json();
+
+    if (typeof body?.tags === "string") {
+      requestedTags.add(body.tags);
+    } else if (Array.isArray(body?.tags)) {
+      for (const t of body.tags) {
+        if (typeof t === "string") requestedTags.add(t);
+      }
     }
 
-    let bodyTags : string | undefined;
-    try{
-        const body = await request.json();
-        if (typeof body.tags === "string") {
-            bodyTags = body.tags;
-        }
-    } catch {
-        // Allow requests without a JSON body
+    if (typeof body?.tag === "string") {
+      requestedTags.add(body.tag);
     }
+  } catch {
+    // Allow requests without a JSON body
+  }
 
-    const tag = bodyTags || request.nextUrl.searchParams.get("tag") || "posts";
-    if (!ALLOWED_TAGS.includes(tag)) {
-        return NextResponse.json({ message: "Invalid tag" }, { status: 400 });
-    }
+  const queryTag = request.nextUrl.searchParams.get("tag");
+  if (queryTag) {
+    requestedTags.add(queryTag);
+  }
+
+  if (requestedTags.size === 0) {
+    requestedTags.add("posts");
+  }
+
+  const tagsToRevalidate = [...requestedTags].filter((t) => ALLOWED_TAGS.has(t));
+  if (tagsToRevalidate.length === 0) {
+    return NextResponse.json({ message: "Invalid tag" }, { status: 400 });
+  }
+
+  for (const tag of tagsToRevalidate) {
     revalidateTag(tag, { expire: 0 });
+  }
 
-    return NextResponse.json({
-        revalidated: true,
-        tag,
-        timeStamp: Date.now(),
-
-    });
-
+  return NextResponse.json({
+    revalidated: true,
+    tags: tagsToRevalidate,
+    timestamp: Date.now(),
+  });
 }
