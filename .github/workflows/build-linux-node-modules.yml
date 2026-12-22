@@ -1,0 +1,38 @@
+name: Build Linux x64 node_modules (pnpm monorepo)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pack-node-modules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.24.0"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install Linux x64 workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Pack root and web node_modules archives
+        run: |
+          tar -czhf node_modules-root-linux-x64.tar.gz node_modules
+          tar -czhf apps-web-node_modules-linux-x64.tar.gz -C apps/web node_modules
+
+      - name: Upload archive artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: node-modules-linux-x64
+          path: |
+            node_modules-root-linux-x64.tar.gz
+            apps-web-node_modules-linux-x64.tar.gz
+          retention-days: 7
