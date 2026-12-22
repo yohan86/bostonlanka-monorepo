@@ -30,18 +30,17 @@ jobs:
 
       - name: Assemble standalone package
         run: |
-          mkdir -p release
-          # Copy the standalone server and its traced node_modules
-          cp -r apps/web/.next/standalone/. release/
-          # Copy static assets and public folder into the exact locations Next.js expects
-          mkdir -p release/apps/web/.next
-          cp -r apps/web/.next/static release/apps/web/.next/static
-          cp -r apps/web/public release/apps/web/public
-          # Pack into a Linux tar.gz archive
-          tar -czf bostonlanka-standalone.tar.gz -C release .
+            rm -rf release bostonlanka-standalone.tar.gz
+            mkdir -p release
+            cp -rL apps/web/.next/standalone/. release/
+            mkdir -p release/apps/web/.next
+            cp -rL apps/web/.next/static release/apps/web/.next/static
+            cp -rL apps/web/public release/apps/web/public
+            tar -czf bostonlanka-standalone.tar.gz -C release .
 
       - name: Upload standalone artifact
         uses: actions/upload-artifact@v4
         with:
           name: bostonlanka-standalone
           path: bostonlanka-standalone.tar.gz
+          retention-days: 7
