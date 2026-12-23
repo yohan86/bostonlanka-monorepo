@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 
-const repoName = "bostonlanka-monorepo";
-const isProd = process.env.NODE_ENV === "production";
+//const repoName = "bostonlanka-monorepo";
+//const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
   //output: "export",
@@ -14,7 +14,6 @@ const nextConfig: NextConfig = {
     ],
   },
   trailingSlash: true,
-  basePath: isProd ? `/${repoName}` : "",
   images: {
     unoptimized: true, // Required for static export on GitHub Pages
     remotePatterns: [

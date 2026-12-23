@@ -4,7 +4,7 @@ export function getImageUrl(path: string): string {
   if (path.startsWith("http://") || path.startsWith("https://")) return path;
 
   // 2. Safely prepends basePath for local /public images on GitHub Pages
-  const basePath = process.env.NODE_ENV === "production" ? "/bostonlanka-monorepo" : "";
+  const basePath = "";
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
 
   return `${basePath}${cleanPath}`;
