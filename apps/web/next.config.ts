@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   //output: "export",
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  outputFileTracingIncludes: {
+    "/*": [
+      "../../node_modules/@swc/helpers/**/*",
+    ],
+  },
   trailingSlash: true,
   basePath: isProd ? `/${repoName}` : "",
   images: {

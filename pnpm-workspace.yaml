@@ -3,5 +3,6 @@ packages:
   - "packages/*"
 allowBuilds:
   unrs-resolver: false
+nodeLinker: hoisted
 overrides:
   "@swc/helpers": ">=0.5.24"
